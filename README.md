@@ -1,99 +1,84 @@
 # PTU Smart CGPA Calculator
 
-A responsive, browser-based semester GPA and cumulative CGPA calculator. Subjects are configurable, data is saved locally in the browser, and the project can be hosted free using GitHub Pages.
+A responsive, browser-based SGPA/CGPA calculator for the **B.Tech. Computer Science and Engineering curriculum (2024–25) at Puducherry Technological University**.
 
-## Features
+## What's included
 
-- Add, rename, and delete semesters.
-- Add, edit, and remove subjects in each semester.
-- Configure subject name, optional subject code, credits, and grade.
-- Automatic semester GPA (SGPA) calculation.
-- Credit-weighted overall CGPA across all entered semesters.
-- Dashboard showing credits, semesters, subjects, and average SGPA.
-- Reusable subject library.
-- Export a JSON backup; **Shift-click the download icon** in the header to import a backup.
-- Print-friendly academic report (use the browser's Print to PDF option).
-- Responsive layout for desktop, tablet, and mobile.
-- No account, backend, or API key required.
+- Shared, preloaded CSE subject catalogue for Semesters I–VIII.
+- Course codes, names, categories and credits taken from the supplied CSE curriculum.
+- PTU NEP 2024 letter-grade scale (O, A+, A, B+, B, C, F, Ab, W).
+- Semester-wise SGPA and cumulative CGPA.
+- Elective selection for Semester IV and Professional Electives I–III.
+- Local browser storage for each student's grades; visitors do not see one another's grades.
+- Print-friendly report and responsive desktop/mobile layout.
+- No server, account, database or build step required.
 
 ## Run locally
 
-### Option 1: Open directly
 1. Download or clone this repository.
 2. Open `index.html` in a modern browser.
 
-### Option 2: Use a local server
-If you have Python installed, open a terminal in the project folder and run:
+For local development, you may also run a static server from this folder:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
+Then open `http://localhost:8000`.
 
 ## Deploy with GitHub Pages
 
-1. Create a new repository on GitHub, for example `ptu-smart-cgpa-calculator`.
-2. Upload all files in this folder to the repository's root.
+1. Create a public GitHub repository.
+2. Upload all project files to the repository root.
 3. Open **Settings → Pages**.
-4. Under **Build and deployment**, select **Deploy from a branch**.
-5. Choose the `main` branch and `/ (root)` folder, then save.
-6. Wait for GitHub Pages to publish the site. Your site URL will appear in the Pages section.
-
-## Grade-point scale
-
-The initial scale is a generic configurable 10-point example:
-
-| Grade | Grade point |
-|---|---:|
-| O | 10 |
-| A+ | 9 |
-| A | 8 |
-| B+ | 7 |
-| B | 6 |
-| C | 5 |
-| P | 4 |
-| F | 0 |
-| NG | Not included until graded |
-
-**Important:** This is not an official confirmation of Puducherry Technological University's current grading rules. PTU regulations may vary by curriculum, batch, programme, or academic year. Verify the applicable official regulations and update the grade-point mapping in `app.js` before using this for official academic decisions.
+4. Select **Deploy from a branch**, branch `main`, folder `/(root)`, then Save.
 
 ## Calculation method
 
-For each semester:
+PTU NEP Regulations 2024, Clause 18 and Table 10 specify:
 
-`SGPA = Σ(Credits × Grade Points) / Σ(Credits of graded subjects)`
+| Letter grade | Grade point | Marks range |
+|---|---:|---:|
+| O | 10 | 91–100 |
+| A+ | 9 | 81–90 |
+| A | 8 | 71–80 |
+| B+ | 7 | 61–70 |
+| B | 6 | 56–60 |
+| C | 5 | 50–55 |
+| F | 0 | Below 50 |
+| Ab | 0 | Absent |
+| W | 0 | Withdrawal |
 
-Overall CGPA in this app:
+`SGPA = Σ(Course credits × Grade point) / Σ(Course credits)`
 
-`CGPA = Σ(all graded Credits × Grade Points) / Σ(all graded Credits)`
+`CGPA = Σ(Course credits × Grade point across semesters) / Σ(Course credits across semesters)`
 
-Subjects with grade `NG` are excluded from the numerator and denominator until a grade is selected. Failed subjects with grade `F` are included with zero grade points and their credits are included. This is a general weighted calculation; confirm PTU's official rules for treatment of arrears, repeated courses, audit courses, and exclusions.
+The result is displayed to two decimal places. In accordance with Clause 18.2, withdrawn courses are excluded from the denominator. Absent and failed courses contribute zero grade points while their credits remain included. CGPA-to-percentage conversion follows the regulation's stated formula: `CGPA × 10`.
 
-## Data and privacy
+## Subject catalogue source and important scope note
 
-- All academic data is stored in the browser's `localStorage` on the device where you use the calculator.
-- Data is not uploaded to a server by this project.
-- Clearing browser site data may erase your saved entries. Export a backup periodically.
-- Use the export icon to download a JSON backup. Shift-click that icon to import a backup.
+The built-in catalogue is transcribed from the uploaded **PTU B.Tech. (Computer Science and Engineering) Curriculum and Syllabi, effective from academic year 2024–25**:
 
-## Project structure
+- Pages 4–7: main curriculum course codes, titles and credits for Semesters I–VIII.
+- Page 8: Professional Elective I, II and III choices.
 
-```text
-ptu-smart-cgpa-calculator/
-├── index.html
-├── styles.css
-├── app.js
-├── README.md
-└── LICENSE
-```
+The CSE curriculum cover states that it is **subject to approval of the Fifth Academic Council meeting**. Confirm that this is the approved curriculum applicable to your batch before relying on the catalogue. The generic first-year curriculum was used as a cross-reference; the CSE-specific curriculum was used for the CSE subject list.
 
-## Customisation
+Semester IV lists Foreign Language / Design Thinking as a 2-credit alternative; choose the one you took. Semesters V–VII each contain one 4-credit Professional Elective slot; choose the course actually taken. Ancillary Stream and HNC courses appear separately from the main semester curriculum tables and are not included in the default CGPA catalogue. Additional/Honours courses are not included in the regular CGPA calculation, consistent with Clause 18.2; the regulation has a separate exception for students who complete the Honours requirements.
 
-- Change the default grade scale in the `GRADE_SCALE` array near the top of `app.js`.
-- Update the title, labels, and branding in `index.html`.
-- Adjust colors, spacing, and responsive styles in `styles.css`.
+## Data privacy
 
-## License
+The subject catalogue is bundled in `curriculum.js`, so every visitor receives the same course list. Grades and elective choices are saved in that visitor's own browser using `localStorage`. No grades are uploaded to a server or shared between visitors. Clearing browser site data removes the locally saved grades.
 
-MIT. See [LICENSE](LICENSE).
+## Project files
+
+- `index.html` — page structure
+- `styles.css` — responsive visual design
+- `curriculum.js` — shared PTU CSE course catalogue and grade scale
+- `app.js` — grade entry, local persistence and calculations
+- `README.md` — documentation
+- `LICENSE` — MIT License
+
+## Disclaimer
+
+This is an independent student project, not an official PTU service. Always verify your course registration, credits, grade card and applicable regulations with PTU. The catalogue is based on the supplied 2024–25 documents and may not represent later revisions or another branch/regulation.
