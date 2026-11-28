@@ -9,6 +9,8 @@ A responsive, browser-based SGPA/CGPA calculator for the **B.Tech. Computer Scie
 - PTU NEP 2024 letter-grade scale (O, A+, A, B+, B, C, F, Ab, W).
 - Semester-wise SGPA and cumulative CGPA.
 - Elective selection for Semester IV and Professional Electives I–III.
+- Semester-wise Ancillary Stream courses (Semesters IV–VII).
+- Honours (HNC) courses from Semester IV to the Semester VIII seminar.
 - Local browser storage for each student's grades; visitors do not see one another's grades.
 - Print-friendly report and responsive desktop/mobile layout.
 - No server, account, database or build step required.
@@ -60,11 +62,13 @@ The result is displayed to two decimal places. In accordance with Clause 18.2, w
 The built-in catalogue is transcribed from the uploaded **PTU B.Tech. (Computer Science and Engineering) Curriculum and Syllabi, effective from academic year 2024–25**:
 
 - Pages 4–7: main curriculum course codes, titles and credits for Semesters I–VIII.
-- Page 8: Professional Elective I, II and III choices.
+- Pages 5–7: semester-wise Ancillary Stream and Honours (HNC) courses.
+- Page 8: Professional Elective I, II and III choices and the Smart Real-Time Computing ancillary stream list.
+- Pages 163–169: syllabi for the CSE interdisciplinary ancillary stream courses.
 
 The CSE curriculum cover states that it is **subject to approval of the Fifth Academic Council meeting**. Confirm that this is the approved curriculum applicable to your batch before relying on the catalogue. The generic first-year curriculum was used as a cross-reference; the CSE-specific curriculum was used for the CSE subject list.
 
-Semester IV lists Foreign Language / Design Thinking as a 2-credit alternative; choose the one you took. Semesters V–VII each contain one 4-credit Professional Elective slot; choose the course actually taken. Ancillary Stream and HNC courses appear separately from the main semester curriculum tables and are not included in the default CGPA catalogue. Additional/Honours courses are not included in the regular CGPA calculation, consistent with Clause 18.2; the regulation has a separate exception for students who complete the Honours requirements.
+Semester IV lists Foreign Language / Design Thinking as a 2-credit alternative; choose the one you took. Semesters V–VII each contain one 4-credit Professional Elective slot; choose the course actually taken. Ancillary Stream courses are included in the regular SGPA/CGPA calculation as prescribed curriculum courses. HNC (Honours) courses are available for grade entry but are excluded from the regular CGPA calculation as additional courses; PTU has a separate rule for students who complete the Honours requirements. The ancillary stream courses shown are the CSE interdisciplinary Smart Real-Time Computing stream listed in the supplied curriculum. Note: the main semester tables label Ancillary Stream Courses 1–4 across Semesters IV–VII, while the detailed syllabus pages identify both MTUI105 and EEUI105 as Semester IV; verify the exact allotted course and semester with your department before relying on this mapping.
 
 ## Data privacy
 
