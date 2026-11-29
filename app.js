@@ -1,43 +1,21 @@
-const $ = (s, root=document) => root.querySelector(s);
-const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-const STORAGE_KEY='ptu-smart-cgpa-v2';
-const gradePoints=Object.fromEntries(PTU_CURRICULUM.grades.map(g=>[g[0],g[2]]));
-let state=loadState();
-function loadState(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{grades:{},electives:{}}}catch{return {grades:{},electives:{}}}}
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
-function courseKey(sem,code){return `${sem}-${code}`}
-function getCourseList(sem){return PTU_CURRICULUM.semesters.find(s=>s.number===sem).courses}
-function chosenCourses(sem){
- const rows=getCourseList(sem); const out=[];
- for(const c of rows){const [code,name,credits,category,choice]=c;
-  if(choice==='choice-language'){if(state.electives[choice]===code)out.push({code,name,credits,category});continue}
-  if(choice&&choice.startsWith('elective-')){const chosen=state.electives[choice];if(chosen){const item=PTU_CURRICULUM.electives[choice].find(e=>e[0]===chosen);if(item)out.push({code:item[0],name:item[1],credits,category,slot:choice})}else out.push({code,name,credits,category,slot:choice,unselected:true});continue}
-  out.push({code,name,credits,category});
- }
- if(sem===4&&!state.electives['choice-language'])out.push({code:'CHOICE',name:'Choose Foreign Language or Design Thinking',credits:2,category:'AEC',slot:'choice-language',unselected:true});
- return out;
-}
-function calc(courses){let points=0,credits=0,graded=0;for(const c of courses){if(c.category==='HNC')continue;const g=state.grades[courseKey(c.sem,c.code)];if(!g||g==='W')continue;points+=c.credits*(gradePoints[g]??0);credits+=c.credits;graded++;}return {points,credits,graded,sgpa:credits?points/credits:null}}
-function allSemesterStats(){return PTU_CURRICULUM.semesters.map(s=>{const cs=chosenCourses(s.number).map(c=>({...c,sem:s.number}));return {number:s.number,...calc(cs)}})}
-function render(){renderSemesters();renderStats();save()}
-function renderSemesters(){const host=$('#semesterList');host.innerHTML='';PTU_CURRICULUM.semesters.forEach(s=>{
- const courses=chosenCourses(s.number).map(c=>({...c,sem:s.number}));const result=calc(courses);const card=document.createElement('article');card.className='semester-card';
- const head=document.createElement('div');head.className='semester-head';head.innerHTML=`<div class="sem-number">${String(s.number).padStart(2,'0')}</div><div class="sem-title"><h3>Semester ${s.number}</h3><span>${courses.length} entries · ${courses.reduce((a,c)=>a+(c.unselected?0:c.credits),0)} credits listed</span></div><div class="sem-result"><small>SGPA</small><strong>${result.sgpa===null?'—':result.sgpa.toFixed(2)}</strong></div><button class="collapse-btn" aria-label="Toggle semester">⌄</button>`;
- const body=document.createElement('div');body.className='semester-body';const table=document.createElement('div');table.className='course-table';
- courses.forEach(c=>{const row=document.createElement('div');row.className='course-row';
- if(c.unselected){const options=c.slot==='choice-language'?[['HSUA104','Foreign Language'],['HSUA106','Design Thinking']]:PTU_CURRICULUM.electives[c.slot];row.classList.add('elective-row');row.innerHTML=`<div class="course-info"><strong>${escapeHTML(c.name)}</strong><span>${c.code} · ${c.credits} credits · ${c.category}</span></div><div class="elective-control"><select aria-label="Choose elective" data-elective="${c.slot}"><option value="">Select your option</option>${options.map(o=>`<option value="${o[0]}" ${state.electives[c.slot]===o[0]?'selected':''}>${escapeHTML(o[0]+' — '+o[1])}</option>`).join('')}</select></div>`;
- }else{const key=courseKey(c.sem,c.code);const current=state.grades[key]||'';row.innerHTML=`<div class="course-info"><strong>${escapeHTML(c.name)}</strong><span>${escapeHTML(c.code)} · ${c.credits} credits · ${c.category}${c.category==='HNC'?' · Additional course (excluded from regular CGPA)':''}${c.category==='ANC'?' · Ancillary stream (included in regular CGPA)':''}</span></div><div class="grade-control"><span class="credit-tag">${c.credits} cr</span><select aria-label="Grade for ${escapeHTML(c.name)}" data-grade="${escapeHTML(key)}"><option value="">Grade</option>${PTU_CURRICULUM.grades.map(g=>`<option value="${g[0]}" ${current===g[0]?'selected':''}>${g[0]}</option>`).join('')}</select></div>`;}
- table.append(row)});
- body.append(table);head.querySelector('.collapse-btn').addEventListener('click',()=>{body.classList.toggle('hidden');head.querySelector('.collapse-btn').classList.toggle('rotated')});card.append(head,body);host.append(card);
- });
- host.querySelectorAll('[data-grade]').forEach(sel=>sel.addEventListener('change',e=>{if(e.target.value)state.grades[e.target.dataset.grade]=e.target.value;else delete state.grades[e.target.dataset.grade];render()}));
- host.querySelectorAll('[data-elective]').forEach(sel=>sel.addEventListener('change',e=>{const slot=e.target.dataset.elective;if(e.target.value)state.electives[slot]=e.target.value;else delete state.electives[slot];render()}));
-}
-function renderStats(){const stats=allSemesterStats();let totalPoints=0,totalCredits=0,done=0,latest=null;stats.forEach(s=>{if(s.sgpa!==null){done++;totalPoints+=s.points;totalCredits+=s.credits;latest=s}});const cgpa=totalCredits?totalPoints/totalCredits:null;$('#cgpaValue').textContent=cgpa===null?'—':cgpa.toFixed(2);$('#cgpaFoot').textContent=cgpa===null?'Enter grades to calculate':`${(cgpa*10).toFixed(1)}% equivalent · PTU conversion`;$('#cgpaProgress').style.width=`${cgpa===null?0:Math.min(100,cgpa*10)}%`;$('#completedValue').innerHTML=`${done} <small>/ 8</small>`;$('#creditsValue').textContent=totalCredits.toFixed(1).replace('.0','');$('#latestValue').textContent=latest?latest.sgpa.toFixed(2):'—';$('#latestFoot').textContent=latest?`Semester ${latest.number}`:'No grades entered yet'}
-function renderGradeTable(){$('#gradeTable').innerHTML=PTU_CURRICULUM.grades.map(g=>`<div class="grade-line"><strong>${g[0]}</strong><span>${g[1]}</span><b>${g[2]}</b><small>${g[3]}</small></div>`).join('')}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-function setView(name){$$('.view').forEach(v=>v.classList.add('hidden'));$(`#${name}View`).classList.remove('hidden');$$('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#pageTitle').textContent=({calculator:'Your academic overview',guide:'Understand your grades',about:'Curriculum and calculation details'})[name];window.scrollTo({top:0,behavior:'smooth'})}
-$$('.nav').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
-$('#resetBtn').addEventListener('click',()=>{if(confirm('Clear all grades and elective selections saved in this browser?')){state={grades:{},electives:{}};render()}});
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY='ptu-campus-multidept-v1';
+const gradePoints=Object.fromEntries(PTU_DATA.grades.map(g=>[g[0],g[2]]));
+let profile=null,state={grades:{},electives:{}};
+function safeLoad(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify({profile,state}))}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function init(){const sel=$('#department');Object.entries(PTU_DATA.departments).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.name;sel.append(o)});const saved=safeLoad();if(saved.profile){profile=saved.profile;state=saved.state||state;showDashboard()}else $('#profileScreen').classList.remove('hidden')}
+function courseRows(sem){const curr=PTU_DATA.departments[profile.department].curriculum;return curr.semesters.find(s=>s.number===sem)?.courses||[]}
+function key(sem,code){return `${profile.department}-${sem}-${code}`}
+function coursesFor(sem){return courseRows(sem).map(c=>({code:c[0],name:c[1],credits:Number(c[2]),category:c[3]||'PCC',choice:c[4]||''}))}
+function calculate(rows){let points=0,credits=0,graded=0;for(const c of rows){if(c.category==='HNC')continue;const g=state.grades[key(c.sem,c.code)];if(!g||g==='W')continue;points+=c.credits*(gradePoints[g]??0);credits+=c.credits;graded++}return {points,credits,graded,sgpa:credits?points/credits:null}}
+function semStats(){return Array.from({length:8},(_,i)=>{const n=i+1,cs=coursesFor(n).map(c=>({...c,sem:n}));return {number:n,...calculate(cs)}})}
+function showDashboard(){if(!profile)return;$('#profileScreen').classList.add('hidden');$('#dashboard').classList.remove('hidden');$('#welcomeName').textContent=profile.name.split(' ')[0];$('#studentMeta').textContent=`${profile.register}  ·  ${PTU_DATA.departments[profile.department].name}`;$('#deptChip').textContent=profile.department+' · 2024–25';render();window.scrollTo({top:0,behavior:'smooth'})}
+function render(){renderSemesters();renderStats();persist()}
+function renderSemesters(){const host=$('#semesterList');host.innerHTML='';for(let n=1;n<=8;n++){const courses=coursesFor(n).map(c=>({...c,sem:n}));const result=calculate(courses);const card=document.createElement('article');card.className='semester-card';const head=document.createElement('div');head.className='semester-head';head.innerHTML=`<div class="sem-bubble">${String(n).padStart(2,'0')}</div><div class="sem-heading"><h3>Semester ${n}</h3><small>${courses.length} subjects · ${courses.reduce((a,c)=>a+c.credits,0).toFixed(1).replace(/\.0$/,'')} credits</small></div><div class="sem-gpa"><small>SGPA</small><b>${result.sgpa===null?'—':result.sgpa.toFixed(2)}</b></div><button class="collapse" aria-label="Collapse semester">⌄</button>`;const body=document.createElement('div');body.className='semester-body';const table=document.createElement('div');table.className='course-table';if(!courses.length){table.innerHTML='<p class="muted">No course rows were detected for this semester in the supplied curriculum.</p>'}courses.forEach(c=>{const row=document.createElement('div');row.className='course-row';const k=key(n,c.code),cur=state.grades[k]||'';row.innerHTML=`<div class="course-info"><strong>${esc(c.name)}</strong><span>${esc(c.code)} · ${c.credits} credits · ${esc(c.category)}${c.category==='HNC'?' · Additional course (excluded from regular CGPA)':''}</span></div><div class="grade-control"><span class="credit-tag">${c.credits} cr</span><select aria-label="Grade for ${esc(c.name)}" data-grade="${esc(k)}"><option value="">Grade</option>${PTU_DATA.grades.map(g=>`<option value="${esc(g[0])}" ${cur===g[0]?'selected':''}>${esc(g[0])} · ${g[2]}</option>`).join('')}</select></div>`;table.append(row)});body.append(table);head.querySelector('.collapse').addEventListener('click',()=>{body.classList.toggle('closed');head.querySelector('.collapse').classList.toggle('up')});card.append(head,body);host.append(card)}host.querySelectorAll('[data-grade]').forEach(s=>s.addEventListener('change',e=>{const k=e.target.dataset.grade;if(e.target.value)state.grades[k]=e.target.value;else delete state.grades[k];render()}))}
+function renderStats(){const stats=semStats();let pts=0,cr=0,done=0,latest=null;stats.forEach(s=>{if(s.sgpa!==null){done++;pts+=s.points;cr+=s.credits;latest=s}});const cgpa=cr?pts/cr:null;$('#cgpaValue').innerHTML=(cgpa===null?'—':cgpa.toFixed(2))+'<small>/ 10</small>';$('#cgpaFoot').textContent=cgpa===null?'Add your grades to see your CGPA':`${done} semester${done===1?'':'s'} with grades · weighted by credits` ;$('#cgpaProgress').style.width=`${cgpa===null?0:Math.min(100,cgpa*10)}%`;$('#completedValue').textContent=`${done} / 8`;$('#creditsValue').textContent=cr.toFixed(1).replace(/\.0$/,'');$('#latestValue').textContent=latest?latest.sgpa.toFixed(2):'—'}
+$('#profileForm').addEventListener('submit',e=>{e.preventDefault();profile={name:$('#studentName').value.trim(),register:$('#registerNo').value.trim(),department:$('#department').value};if(!profile.name||!profile.register||!profile.department)return;const old=safeLoad();state=old.profile?.register===profile.register&&old.profile?.department===profile.department?(old.state||{grades:{},electives:{}}):{grades:{},electives:{}};showDashboard()});
+$('#editProfile').addEventListener('click',()=>{const saved=safeLoad();$('#studentName').value=profile.name;$('#registerNo').value=profile.register;$('#department').value=profile.department;$('#dashboard').classList.add('hidden');$('#profileScreen').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})});
 $('#printBtn').addEventListener('click',()=>window.print());
-renderGradeTable();render();
+init();

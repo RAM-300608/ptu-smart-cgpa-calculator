@@ -1,88 +1,44 @@
-# PTU Smart CGPA Calculator
+# PTU Campus — Multi-Department CGPA Calculator
 
-A responsive, browser-based SGPA/CGPA calculator for the **B.Tech. Computer Science and Engineering curriculum (2024–25) at Puducherry Technological University**.
+A browser-based SGPA/CGPA calculator for Puducherry Technological University B.Tech students. Students enter their name, register number and department; the app then loads the department curriculum and lets them enter letter grades semester by semester.
 
-## What's included
+## Included departments
 
-- Shared, preloaded CSE subject catalogue for Semesters I–VIII.
-- Course codes, names, categories and credits taken from the supplied CSE curriculum.
-- PTU NEP 2024 letter-grade scale (O, A+, A, B+, B, C, F, Ab, W).
-- Semester-wise SGPA and cumulative CGPA.
-- Elective selection for Semester IV and Professional Electives I–III.
-- Semester-wise Ancillary Stream courses (Semesters IV–VII).
-- Honours (HNC) courses from Semester IV to the Semester VIII seminar.
-- Local browser storage for each student's grades; visitors do not see one another's grades.
-- Print-friendly report and responsive desktop/mobile layout.
-- No server, account, database or build step required.
+- Computer Science and Engineering (CSE)
+- Mechanical Engineering (ME)
+- Mechatronics (MT)
+- Information Technology (IT)
+- Electronics and Instrumentation Engineering (EIE)
+- Electronics and Communication Engineering (ECE)
+- Electrical and Electronics Engineering (EEE)
+- Civil Engineering (CE)
+- Chemical Engineering (CHE)
 
 ## Run locally
 
-1. Download or clone this repository.
-2. Open `index.html` in a modern browser.
+1. Extract the ZIP file.
+2. Open `index.html` in Chrome, Edge or Firefox.
+3. Enter student name, register number and department.
+4. Select grades for the courses in each semester. SGPA and CGPA update automatically.
+5. Use **Export report** to print or save a PDF from the browser.
 
-For local development, you may also run a static server from this folder:
+No server, database, build tools or package installation is required. Student details and grades are saved in the browser's `localStorage` on that device. Clearing browser site data will clear the saved information.
 
-```bash
-python -m http.server 8000
-```
+## Calculation
 
-Then open `http://localhost:8000`.
+`SGPA / CGPA = Σ (course credits × grade points) ÷ Σ counted course credits`
 
-## Deploy with GitHub Pages
+The grade scale is based on the PTU NEP 2024 grade table included in the CSE project data. `W` courses are excluded from the denominator; `HNC` courses are displayed but excluded from the regular CGPA. Ancillary (`ANC` / `ASC`) courses are counted when present in the semester course table.
 
-1. Create a public GitHub repository.
-2. Upload all project files to the repository root.
-3. Open **Settings → Pages**.
-4. Select **Deploy from a branch**, branch `main`, folder `/(root)`, then Save.
+## Curriculum sources and limitations
 
-## Calculation method
+The CSE data is retained from the supplied PTU CSE calculator project. The other eight department catalogues are transcribed from the uploaded 2024–25 department curriculum PDFs. The app is a student utility, not an official PTU service. Some source tables contain wrapped course titles, elective placeholders or department-specific ancillary/honours entries; students should verify their exact course list, credits and elective allocation against their department's approved curriculum and grade card. A blank or generic elective entry should be checked with the department before use.
 
-PTU NEP Regulations 2024, Clause 18 and Table 10 specify:
+The app does not connect to PTU, retrieve marks, authenticate register numbers, or submit grades anywhere.
 
-| Letter grade | Grade point | Marks range |
-|---|---:|---:|
-| O | 10 | 91–100 |
-| A+ | 9 | 81–90 |
-| A | 8 | 71–80 |
-| B+ | 7 | 61–70 |
-| B | 6 | 56–60 |
-| C | 5 | 50–55 |
-| F | 0 | Below 50 |
-| Ab | 0 | Absent |
-| W | 0 | Withdrawal |
+## Files
 
-`SGPA = Σ(Course credits × Grade point) / Σ(Course credits)`
-
-`CGPA = Σ(Course credits × Grade point across semesters) / Σ(Course credits across semesters)`
-
-The result is displayed to two decimal places. In accordance with Clause 18.2, withdrawn courses are excluded from the denominator. Absent and failed courses contribute zero grade points while their credits remain included. CGPA-to-percentage conversion follows the regulation's stated formula: `CGPA × 10`.
-
-## Subject catalogue source and important scope note
-
-The built-in catalogue is transcribed from the uploaded **PTU B.Tech. (Computer Science and Engineering) Curriculum and Syllabi, effective from academic year 2024–25**:
-
-- Pages 4–7: main curriculum course codes, titles and credits for Semesters I–VIII.
-- Pages 5–7: semester-wise Ancillary Stream and Honours (HNC) courses.
-- Page 8: Professional Elective I, II and III choices and the Smart Real-Time Computing ancillary stream list.
-- Pages 163–169: syllabi for the CSE interdisciplinary ancillary stream courses.
-
-The CSE curriculum cover states that it is **subject to approval of the Fifth Academic Council meeting**. Confirm that this is the approved curriculum applicable to your batch before relying on the catalogue. The generic first-year curriculum was used as a cross-reference; the CSE-specific curriculum was used for the CSE subject list.
-
-Semester IV lists Foreign Language / Design Thinking as a 2-credit alternative; choose the one you took. Semesters V–VII each contain one 4-credit Professional Elective slot; choose the course actually taken. Ancillary Stream courses are included in the regular SGPA/CGPA calculation as prescribed curriculum courses. HNC (Honours) courses are available for grade entry but are excluded from the regular CGPA calculation as additional courses; PTU has a separate rule for students who complete the Honours requirements. The ancillary stream courses shown are the CSE interdisciplinary Smart Real-Time Computing stream listed in the supplied curriculum. Note: the main semester tables label Ancillary Stream Courses 1–4 across Semesters IV–VII, while the detailed syllabus pages identify both MTUI105 and EEUI105 as Semester IV; verify the exact allotted course and semester with your department before relying on this mapping.
-
-## Data privacy
-
-The subject catalogue is bundled in `curriculum.js`, so every visitor receives the same course list. Grades and elective choices are saved in that visitor's own browser using `localStorage`. No grades are uploaded to a server or shared between visitors. Clearing browser site data removes the locally saved grades.
-
-## Project files
-
-- `index.html` — page structure
-- `styles.css` — responsive visual design
-- `curriculum.js` — shared PTU CSE course catalogue and grade scale
-- `app.js` — grade entry, local persistence and calculations
-- `README.md` — documentation
-- `LICENSE` — MIT License
-
-## Disclaimer
-
-This is an independent student project, not an official PTU service. Always verify your course registration, credits, grade card and applicable regulations with PTU. The catalogue is based on the supplied 2024–25 documents and may not represent later revisions or another branch/regulation.
+- `index.html` — student profile and dashboard
+- `styles.css` — responsive colourful interface
+- `app.js` — profile, local storage, grade entry and GPA calculations
+- `curriculum.js` — department curriculum catalogue and grade scale
